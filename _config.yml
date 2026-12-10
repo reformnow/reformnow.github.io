@@ -97,6 +97,12 @@ theme_mode: # [light | dark]
 # e.g. 'https://cdn.com'
 cdn:
 
+# Base URL for post audio files.
+# Audio is hosted as a single item on Internet Archive to keep the published
+# GitHub Pages site small. Leave empty to fall back to local files under
+# /assets/audio/posts/ (useful for offline development).
+audio_base: https://archive.org/download/reformnow-audio
+
 # the avatar on sidebar, support local or CORS resources
 avatar: /assets/img/avatar.png
 
@@ -225,6 +231,9 @@ exclude:
   - "package*.json"
   - bibles
   - THEME_UPDATE_GUIDE.md
+  - docs
+  # MP3s are generated locally and hosted on Internet Archive; never publish them.
+  - assets/audio
 
 jekyll-archives:
   enabled: [categories, tags]

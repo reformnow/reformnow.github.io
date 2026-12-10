@@ -67,7 +67,8 @@ To grasp this verse's true weight, we must look at the original Greek syntax.
 ```
 {: .lang-zh lang="zh-CN"}
 
-<audio controls src="/assets/audio/john_3_16_greek.mp3" style="width: 100%; margin-bottom: 20px;"></audio>
+{% if site.audio_base %}{% assign greek_audio_base = site.audio_base %}{% else %}{% assign greek_audio_base = site.baseurl | append: '/assets/audio' %}{% endif %}
+<audio controls src="{{ greek_audio_base }}/john_3_16_greek.mp3" style="width: 100%; margin-bottom: 20px;"></audio>
 {: .lang-zh lang="zh-CN"}
 
 #### 1. The Adverb of Manner: Οὕτως (Houtōs)

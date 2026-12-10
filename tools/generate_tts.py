@@ -3,8 +3,23 @@ import os
 import json
 import hashlib
 import asyncio
+import argparse
 import edge_tts
 import subprocess
+
+parser = argparse.ArgumentParser(description='Generate bilingual TTS audio for posts.')
+parser.add_argument(
+    '--force',
+    action='store_true',
+    help='regenerate every audio file, even when the content hash is unchanged',
+)
+parser.add_argument(
+    '--rebuild-missing',
+    action='store_true',
+    help='regenerate files that are missing locally even when the hash matches '
+         '(useful for restoring a local preview cache)',
+)
+args = parser.parse_args()
 
 posts_dir = '_posts'
 audio_dir = 'assets/audio/posts'
@@ -201,14 +216,22 @@ async def main():
         
         en_audio_path = os.path.join(audio_dir, f"{slug}_en.mp3")
         zh_audio_path = os.path.join(audio_dir, f"{slug}_zh.mp3")
-        
-        # Check if file exists to force regeneration if missing
-        en_missing = not os.path.exists(en_audio_path)
-        zh_missing = not os.path.exists(zh_audio_path)
+
+        def needs_generation(key, new_hash, audio_path):
+            if args.force:
+                return True, "forced"
+            recorded = hashes.get(key)
+            if recorded != new_hash:
+                return True, "content change" if recorded is not None else "new audio"
+            # Audio may live only on archive.org (CI checkouts have no MP3s),
+            # so a missing local file is not a reason to regenerate by default.
+            if args.rebuild_missing and not os.path.exists(audio_path):
+                return True, "missing file"
+            return False, ""
 
         # Generate EN
-        if en_text_clean and (hashes.get(f"{slug}_en") != en_hash or en_missing):
-            reason = "content change" if hashes.get(f"{slug}_en") != en_hash else "missing file"
+        en_needed, reason = needs_generation(f"{slug}_en", en_hash, en_audio_path)
+        if en_text_clean and en_needed:
             print(f"Generating EN audio for {slug} ({reason})...")
             await generate_speech(en_text_clean, "en-GB-RyanNeural", en_audio_path)
             hashes[f"{slug}_en"] = en_hash
@@ -216,8 +239,8 @@ async def main():
             await asyncio.sleep(1)
 
         # Generate ZH
-        if zh_text_clean and (hashes.get(f"{slug}_zh") != zh_hash or zh_missing):
-            reason = "content change" if hashes.get(f"{slug}_zh") != zh_hash else "missing file"
+        zh_needed, reason = needs_generation(f"{slug}_zh", zh_hash, zh_audio_path)
+        if zh_text_clean and zh_needed:
             print(f"Generating ZH audio for {slug} ({reason})...")
             await generate_speech(zh_text_clean, "zh-CN-YunjianNeural", zh_audio_path)
             hashes[f"{slug}_zh"] = zh_hash

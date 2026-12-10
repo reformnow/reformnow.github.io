@@ -1,0 +1,2 @@
+edge-tts>=6.1
+internetarchive>=5.13

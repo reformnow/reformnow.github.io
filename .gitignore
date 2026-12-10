@@ -28,6 +28,9 @@ assets/js/dist
 # Copyrighted reference texts — keep locally for tools/, never publish
 bibles/
 
+# Generated TTS audio — hosted on Internet Archive, see docs/AUDIO_HOSTING.md
+assets/audio/
+
 # Debris and Temp
 .DS_Store
 **/.DS_Store
