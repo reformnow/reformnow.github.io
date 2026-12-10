@@ -66,12 +66,20 @@ jobs:
           fi
 
       - name: Upload audio to Internet Archive
+        id: upload
         env:
           IA_ACCESS_KEY_ID: ${{ secrets.IA_ACCESS_KEY_ID }}
           IA_SECRET_ACCESS_KEY: ${{ secrets.IA_SECRET_ACCESS_KEY }}
-        run: python tools/ia_audio.py sync
+        run: |
+          if [ -z "$IA_ACCESS_KEY_ID" ] || [ -z "$IA_SECRET_ACCESS_KEY" ]; then
+            echo "::warning::IA secrets are not configured; skipping upload. Add IA_ACCESS_KEY_ID/IA_SECRET_ACCESS_KEY, or run tools/ia_audio.py sync locally."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python tools/ia_audio.py sync
 
       - name: Commit updated TTS hashes
+        if: steps.upload.outputs.skipped != 'true'
         run: |
           if git diff --quiet -- tools/.tts_hashes.json; then
             echo "No hash changes."
