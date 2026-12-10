@@ -68,8 +68,10 @@ def human_size(num_bytes: int) -> str:
 def cmd_sync(args: argparse.Namespace) -> int:
     files = audio_files()
     if not files:
-        print(f"No MP3 files found under {AUDIO_DIR}", file=sys.stderr)
-        return 1
+        # CI checkouts intentionally contain no MP3s: audio is generated only for
+        # posts whose text changed. Nothing to upload is a successful no-op.
+        print(f"No MP3 files found under {AUDIO_DIR}; nothing to upload.")
+        return 0
 
     total = sum(f.stat().st_size for f in files)
     print(f"{len(files)} files ({human_size(total)}) -> archive.org item '{args.item}'")
