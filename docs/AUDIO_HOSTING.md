@@ -37,8 +37,14 @@ GitHub Pages 不再存放 MP3。所有文章音频都上传到 Internet Archive 
    - `IA_ACCESS_KEY_ID`
    - `IA_SECRET_ACCESS_KEY`
 
-   然后手动运行 `Sync audio to Internet Archive` workflow。首次全量上传可勾选
-   `force_generate`（会重新合成所有音频，耗时较长），否则只上传本地已生成的文件。
+   **首次上传建议在本地完成**：CI 的 checkout 里没有 MP3（它们不在 Git 中），
+   所以 CI 只能重新合成全部音频后再上传。本地已有完整音频（`assets/audio/`，
+   备份在 `../reformnow-audio-backup`），执行一次 `python tools/ia_audio.py sync`
+   即可，速度快得多。完成首次上传后，后续增量更新交给 Actions。
+
+   如果确实想完全交给 CI，添加 secrets 后手动触发
+   `Sync audio to Internet Archive`，勾选 `force_generate` 全量重合成并上传
+   （耗时较长，注意 runner 的 330 分钟上限）。
 
 ## 日常流程
 
